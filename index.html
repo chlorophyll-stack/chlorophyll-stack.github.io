@@ -1,87 +1,205 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0C2429">
-<title>Resources</title>
-<style>
-:root{
-  --ink:#0C2429; --ink2:#103038;
-  --rule:#1E4A54; --paper:#EAF3F2; --muted:#88A6AB;
-  --accent:#57C4C9;
-  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
-  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif",serif;
-  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
-}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{
-  margin:0;background:var(--ink);color:var(--paper);font-family:var(--sans);
-  background-image:linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(90deg,var(--rule) 1px,transparent 1px);
-  background-size:44px 44px;background-position:-1px -1px;
-}
-body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 80% at 50% 0%,rgba(12,36,41,.5),var(--ink) 70%);pointer-events:none}
-#app{position:relative;z-index:1;max-width:600px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;
-  padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom))}
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff">
+  <title>Resources</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --panel: #f5f5f7;
+      --text: #1d1d1f;
+      --text2: #6e6e73;
+      --line: rgba(0, 0, 0, .10);
+      --link: #0066cc;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
 
-header{padding:28px 0 6px}
-.wordmark{font-family:var(--serif);font-size:26px;margin:0}
-.wordmark span{color:var(--muted)}
-.blurb{color:var(--muted);font-size:14px;line-height:1.6;margin:10px 0 0;max-width:44ch}
+    @media (prefers-color-scheme:dark) {
+      :root {
+        --bg: #000000;
+        --panel: #1c1c1e;
+        --text: #f5f5f7;
+        --text2: #98989d;
+        --line: rgba(255, 255, 255, .12);
+        --link: #2997ff;
+      }
+    }
 
-h2{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;
-  color:var(--muted);font-weight:500;margin:30px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+    * {
+      box-sizing: border-box
+    }
 
-ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 17px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+    }
 
-.card{display:block;text-decoration:none;color:inherit;
-  background:var(--ink2);border:1px solid var(--rule);border-left:3px solid var(--accent);
-  border-radius:3px;padding:16px 18px;box-shadow:0 18px 40px -28px #000;transition:.15s}
-.card:hover,.card:focus-visible{border-color:var(--accent);border-left-color:var(--accent);transform:translateY(-1px);outline:none}
-.card .meta{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
-.card .tag{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--accent);text-transform:uppercase}
-.card .size{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--muted);white-space:nowrap}
-.card .name{font-family:var(--serif);font-size:1.25rem;line-height:1.3}
-.card .desc{color:var(--muted);font-size:13.5px;line-height:1.6;margin-top:7px}
-.card .stamp{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:11px}
+    .wrap {
+      max-width: 692px;
+      margin: 0 auto;
+      padding: 72px 22px calc(64px + env(safe-area-inset-bottom));
+    }
 
-footer{margin-top:auto;padding-top:36px;font-family:var(--mono);font-size:10px;
-  letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
-</style>
+    h1 {
+      font-size: 44px;
+      line-height: 1.1;
+      letter-spacing: -.02em;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .lede {
+      color: var(--text2);
+      font-size: 19px;
+      line-height: 1.5;
+      letter-spacing: -.01em;
+      margin: 14px 0 0;
+      max-width: 36em;
+    }
+
+    h2 {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: .01em;
+      color: var(--text2);
+      margin: 56px 0 12px;
+    }
+
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0
+    }
+
+    .group {
+      background: var(--panel);
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .group li+li .row {
+      border-top: 1px solid var(--line)
+    }
+
+    .row {
+      display: block;
+      text-decoration: none;
+      color: inherit;
+      padding: 22px 24px;
+      transition: background .18s ease;
+    }
+
+    .row:hover {
+      background: rgba(0, 0, 0, .035)
+    }
+
+    @media (prefers-color-scheme:dark) {
+      .row:hover {
+        background: rgba(255, 255, 255, .05)
+      }
+    }
+
+    .row:focus-visible {
+      outline: 3px solid var(--link);
+      outline-offset: -3px
+    }
+
+    .title {
+      font-size: 21px;
+      font-weight: 600;
+      letter-spacing: -.01em;
+      color: var(--link);
+    }
+
+    .title::after {
+      content: " ›";
+      font-weight: 400
+    }
+
+    .desc {
+      color: var(--text2);
+      font-size: 15px;
+      line-height: 1.55;
+      margin: 6px 0 0;
+    }
+
+    .stamp {
+      display: block;
+      color: var(--text2);
+      font-size: 12px;
+      margin-top: 12px;
+    }
+
+    footer {
+      margin-top: 64px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      color: var(--text2);
+      font-size: 12px;
+    }
+
+    @media (max-width:600px) {
+      .wrap {
+        padding-top: 48px
+      }
+
+      h1 {
+        font-size: 34px
+      }
+
+      .lede {
+        font-size: 17px
+      }
+    }
+  </style>
 </head>
+
 <body>
-<div id="app">
+  <div class="wrap">
 
-  <header>
-    <h1 class="wordmark">Resources <span>/ Index</span></h1>
-    <p class="blurb">A small shelf of self-contained pages. Each one is a single HTML file — no build step, no accounts, nothing to install. Open and use.</p>
-  </header>
+    <header>
+      <h1>Resources</h1>
+      <p class="lede">A small shelf of self-contained pages. Each one is a single HTML file — no build step, no
+        accounts, nothing to install. Open and use.</p>
+    </header>
 
-  <h2>Languages</h2>
-  <ul>
-    <li>
-      <a class="card" href="Deutsch/deutsch_drills.html">
-        <div class="meta"><span class="tag">Deutsch</span><span class="size">400 items</span></div>
-        <div class="name">Deutsch Drills</div>
-        <p class="desc">Fill-in-the-blank practice for German case endings, across four decks of 100: personal pronouns, definite articles, ein-words, and adjective endings. Type the answer or tap from choices; each card carries an English hint, and a collapsible panel holds the full declension tables plus a preposition cheat sheet. Progress is per-session and not saved.</p>
-        <time class="stamp" datetime="2026-08-26">Updated 2026-08-26</time>
-      </a>
-    </li>
-  </ul>
+    <h2>Languages</h2>
+    <ul class="group">
+      <li>
+        <a class="row" href="Deutsch/deutsch_drills.html">
+          <span class="title">Deutsch Drills</span>
+          <p class="desc">Fill-in-the-blank random shuffled practice for German case endings, across four decks of 100: personal
+            pronouns, definite articles, ein-words, and adjective endings. Type the answer or tap from choices.</p>
+          <time class="stamp" datetime="2026-08-26">Updated 26 August 2026</time>
+        </a>
+      </li>
+    </ul>
 
-  <!-- To add a resource: copy one <li> block above, or start a new <h2> section for a new category. -->
+    <!-- To add a resource: copy one <li> block above, or start a new <h2> + <ul class="group"> for a new category. -->
 
-  <footer>Static pages · no tracking · <span id="updated">Updated 2026-08-26</span></footer>
+    <footer>Static pages · no tracking · <span id="updated">Updated 26 August 2026</span></footer>
 
-  <script>
-  // Site stamp = the newest resource date, so only the cards need maintaining.
-  (function(){
-    var ds = [].map.call(document.querySelectorAll(".card time[datetime]"), function(t){ return t.dateTime; }).sort();
-    if (ds.length) document.getElementById("updated").textContent = "Updated " + ds[ds.length - 1];
-  })();
-  </script>
+    <script>
+      // Site stamp follows the newest resource date, so only the rows need maintaining.
+      (function () {
+        var times = [].slice.call(document.querySelectorAll(".row time[datetime]"));
+        if (!times.length) return;
+        var newest = times.sort(function (a, b) { return a.dateTime < b.dateTime ? 1 : -1; })[0];
+        document.getElementById("updated").textContent = newest.textContent;
+      })();
+    </script>
 
-</div>
+  </div>
 </body>
+
 </html>
