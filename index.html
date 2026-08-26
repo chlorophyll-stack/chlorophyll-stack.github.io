@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0C2429">
+<title>Resources</title>
+<style>
+:root{
+  --ink:#0C2429; --ink2:#103038;
+  --rule:#1E4A54; --paper:#EAF3F2; --muted:#88A6AB;
+  --accent:#57C4C9;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif",serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;background:var(--ink);color:var(--paper);font-family:var(--sans);
+  background-image:linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(90deg,var(--rule) 1px,transparent 1px);
+  background-size:44px 44px;background-position:-1px -1px;
+}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 80% at 50% 0%,rgba(12,36,41,.5),var(--ink) 70%);pointer-events:none}
+#app{position:relative;z-index:1;max-width:600px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;
+  padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom))}
+
+header{padding:28px 0 6px}
+.wordmark{font-family:var(--serif);font-size:26px;margin:0}
+.wordmark span{color:var(--muted)}
+.blurb{color:var(--muted);font-size:14px;line-height:1.6;margin:10px 0 0;max-width:44ch}
+
+h2{font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--muted);font-weight:500;margin:30px 0 12px;padding-bottom:8px;border-bottom:1px solid var(--rule)}
+
+ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+
+.card{display:block;text-decoration:none;color:inherit;
+  background:var(--ink2);border:1px solid var(--rule);border-left:3px solid var(--accent);
+  border-radius:3px;padding:16px 18px;box-shadow:0 18px 40px -28px #000;transition:.15s}
+.card:hover,.card:focus-visible{border-color:var(--accent);border-left-color:var(--accent);transform:translateY(-1px);outline:none}
+.card .meta{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.card .tag{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--accent);text-transform:uppercase}
+.card .size{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--muted);white-space:nowrap}
+.card .name{font-family:var(--serif);font-size:1.25rem;line-height:1.3}
+.card .desc{color:var(--muted);font-size:13.5px;line-height:1.6;margin-top:7px}
+.card .stamp{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:11px}
+
+footer{margin-top:auto;padding-top:36px;font-family:var(--mono);font-size:10px;
+  letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header>
+    <h1 class="wordmark">Resources <span>/ Index</span></h1>
+    <p class="blurb">A small shelf of self-contained pages. Each one is a single HTML file — no build step, no accounts, nothing to install. Open and use.</p>
+  </header>
+
+  <h2>Languages</h2>
+  <ul>
+    <li>
+      <a class="card" href="Deutsch/deutsch_drills.html">
+        <div class="meta"><span class="tag">Deutsch</span><span class="size">400 items</span></div>
+        <div class="name">Deutsch Drills</div>
+        <p class="desc">Fill-in-the-blank practice for German case endings, across four decks of 100: personal pronouns, definite articles, ein-words, and adjective endings. Type the answer or tap from choices; each card carries an English hint, and a collapsible panel holds the full declension tables plus a preposition cheat sheet. Progress is per-session and not saved.</p>
+        <time class="stamp" datetime="2026-08-26">Updated 2026-08-26</time>
+      </a>
+    </li>
+  </ul>
+
+  <!-- To add a resource: copy one <li> block above, or start a new <h2> section for a new category. -->
+
+  <footer>Static pages · no tracking · <span id="updated">Updated 2026-08-26</span></footer>
+
+  <script>
+  // Site stamp = the newest resource date, so only the cards need maintaining.
+  (function(){
+    var ds = [].map.call(document.querySelectorAll(".card time[datetime]"), function(t){ return t.dateTime; }).sort();
+    if (ds.length) document.getElementById("updated").textContent = "Updated " + ds[ds.length - 1];
+  })();
+  </script>
+
+</div>
+</body>
+</html>
