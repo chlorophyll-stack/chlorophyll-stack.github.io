@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0C2429">
+<title>Der Die Das</title>
+<style>
+:root{
+  --ink:#0C2429; --ink2:#103038;
+  --rule:#1E4A54; --paper:#EAF3F2; --muted:#88A6AB;
+  --der:#57C4C9; --die:#EE7B62; --das:#6FD08C;
+  --ok:#6FD08C; --no:#F2645A;
+  --accent:var(--muted);
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Serif",serif;
+  --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{
+  margin:0;background:var(--ink);color:var(--paper);font-family:var(--sans);
+  background-image:linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(90deg,var(--rule) 1px,transparent 1px);
+  background-size:44px 44px;background-position:-1px -1px;
+}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 80% at 50% 0%,rgba(12,36,41,.5),var(--ink) 70%);pointer-events:none}
+#app{position:relative;z-index:1;max-width:600px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;
+  padding:env(safe-area-inset-top) 16px calc(12px + env(safe-area-inset-bottom))}
+
+header{padding:14px 0 10px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.wordmark{font-family:var(--serif);font-size:19px}
+.wordmark span{color:var(--muted)}
+.counts{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:.06em;white-space:nowrap}
+.counts b{color:var(--paper);font-weight:600}
+
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--rule);background:transparent;color:var(--muted);
+  font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+  padding:7px 11px;border-radius:2px;cursor:pointer;transition:.15s}
+.chip[aria-pressed="true"]{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.chip:disabled{opacity:.35;cursor:default}
+.modebar{display:flex;justify-content:flex-end;padding-bottom:12px}
+.mode{border:1px solid var(--rule);border-radius:2px;overflow:hidden;display:flex}
+.mode button{background:transparent;border:0;color:var(--muted);font-family:var(--mono);font-size:10px;
+  letter-spacing:.12em;text-transform:uppercase;padding:6px 12px;cursor:pointer}
+.mode button[aria-pressed="true"]{background:var(--rule);color:var(--paper)}
+
+main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:2px 0 16px}
+.card{position:relative;background:var(--ink2);border:1px solid var(--rule);border-left:3px solid var(--accent);
+  border-radius:3px;padding:22px 20px 24px;box-shadow:0 18px 40px -28px #000}
+.card.enter{animation:in .22s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.tag{font-family:var(--mono);font-size:10px;letter-spacing:.16em;color:var(--accent)}
+.deck{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--muted)}
+
+/* the word itself: article slot + noun, both on the serif baseline */
+.word{font-family:var(--serif);font-size:2.1rem;line-height:1.3;letter-spacing:.005em;display:flex;
+  flex-wrap:wrap;align-items:baseline;gap:.3em;min-height:1.3em}
+.art{color:var(--accent);font-weight:600;min-width:2.4em;border-bottom:2px solid var(--accent);
+  text-align:center;padding-bottom:1px}
+.art.blank{color:transparent}
+.art.wrong{color:var(--no);border-bottom-color:var(--no);text-decoration:line-through;text-decoration-color:var(--no)}
+.en{margin-top:16px;font-size:14px;color:var(--muted)}
+.en b{color:var(--paper);font-weight:500}
+.plural{margin-top:14px;border-top:1px solid var(--rule);padding-top:12px;font-family:var(--mono);
+  font-size:12px;letter-spacing:.04em;color:var(--muted);min-height:1.2em}
+.plural b{color:var(--paper);font-weight:500}
+.streak{margin-top:14px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--muted);min-height:1.1em}
+
+.actions{display:flex;gap:8px}
+button.act{flex:1;padding:18px 8px;border-radius:3px;border:1px solid var(--rule);
+  background:var(--ink2);color:var(--paper);font-family:var(--serif);font-size:19px;cursor:pointer;
+  transition:background .12s,border-color .12s}
+button.act:active{transform:translateY(1px)}
+button.act:disabled{opacity:.45}
+button.g-der{border-bottom:3px solid var(--der)}
+button.g-die{border-bottom:3px solid var(--die)}
+button.g-das{border-bottom:3px solid var(--das)}
+button.act.hit{background:var(--ok);color:var(--ink);border-color:var(--ok);font-weight:600}
+button.act.miss{background:var(--no);color:var(--ink);border-color:var(--no);font-weight:600}
+button.next{font-family:var(--sans);font-size:15px;font-weight:600;background:var(--paper);color:var(--ink);border-color:var(--paper)}
+:focus-visible{outline:2px solid var(--der);outline-offset:2px}
+
+.reftoggle{margin:14px 0 4px;background:none;border:none;color:var(--muted);font-family:var(--mono);
+  font-size:10px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;padding:6px 0}
+#ref{display:none;padding:4px 0 18px}
+#ref.open{display:block}
+#ref h3{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--muted);
+  text-transform:uppercase;margin:20px 0 8px;font-weight:500}
+table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11.5px}
+th,td{border:1px solid var(--rule);padding:6px 6px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:500}
+td:first-child{white-space:nowrap;font-weight:600}
+.c-der{color:var(--der)} .c-die{color:var(--die)} .c-das{color:var(--das)}
+footer{color:var(--muted);font-size:11px;font-family:var(--mono);letter-spacing:.06em;padding:10px 0 4px}
+.back{color:var(--muted);font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+  text-decoration:none;display:inline-block;padding:6px 0}
+.back:hover{color:var(--paper)}
+@media (max-width:360px){.word{font-size:1.7rem} button.act{font-size:17px;padding:16px 6px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="wordmark">Deutsch <span>/ der die das</span></div>
+    <div class="counts" id="counts"></div>
+  </header>
+
+  <nav id="nav"></nav>
+  <div class="modebar">
+    <div class="mode" id="mode">
+      <button data-m="hint">English on</button><button data-m="blind">English off</button>
+    </div>
+  </div>
+
+  <main>
+    <div class="card" id="card">
+      <div class="meta"><span class="tag" id="tag"></span><span class="deck" id="deck"></span></div>
+      <div class="word"><span class="art blank" id="art">das</span><span id="noun"></span></div>
+      <div class="en" id="en"></div>
+      <div class="plural" id="plural"></div>
+      <div class="streak" id="streak"></div>
+    </div>
+  </main>
+
+  <div class="actions" id="actions"></div>
+
+  <button class="reftoggle" id="reftoggle" aria-expanded="false">＋ Gender rules</button>
+  <div id="ref">
+    <h3>Endings that give the gender away</h3>
+    <table>
+      <tr><th>Ending</th><th>Gender</th><th>Examples</th></tr>
+      <tr><td>-ung -heit -keit</td><td class="c-die">die</td><td>Wohnung, Freiheit, Möglichkeit</td></tr>
+      <tr><td>-schaft -ion -tät</td><td class="c-die">die</td><td>Mannschaft, Religion, Universität</td></tr>
+      <tr><td>-ei -ie -ik -ur</td><td class="c-die">die</td><td>Bäckerei, Familie, Musik, Natur</td></tr>
+      <tr><td>-e (most)</td><td class="c-die">die</td><td>Blume, Tasche, Woche · <i>but</i> der Name, das Auge</td></tr>
+      <tr><td>-er (doer)</td><td class="c-der">der</td><td>Lehrer, Computer, Drucker</td></tr>
+      <tr><td>-ling -ismus -or</td><td class="c-der">der</td><td>Frühling, Tourismus, Motor</td></tr>
+      <tr><td>-chen -lein</td><td class="c-das">das</td><td>Mädchen, Brötchen, Fräulein</td></tr>
+      <tr><td>-um -ment -tum</td><td class="c-das">das</td><td>Museum, Medikament, Eigentum</td></tr>
+      <tr><td>Ge-</td><td class="c-das">das</td><td>Gebäude, Gemüse, Geschäft</td></tr>
+      <tr><td>-nis -sal</td><td class="c-das">das</td><td>Zeugnis, Verhältnis · <i>but</i> die Erlaubnis</td></tr>
+    </table>
+    <h3>Meaning groups</h3>
+    <table>
+      <tr><td class="c-der">der</td><td>days, months, seasons · weather (Regen, Wind, Schnee) · points of the compass · alcohol (except das Bier) · male people and animals · car makes</td></tr>
+      <tr><td class="c-die">die</td><td>numbers as nouns (die Eins) · most trees and flowers · female people and animals · motorbike and ship names</td></tr>
+      <tr><td class="c-das">das</td><td>diminutives · infinitives used as nouns (das Essen, das Leben) · letters and colours · metals · most countries and towns</td></tr>
+    </table>
+    <h3>Traps worth memorising</h3>
+    <table>
+      <tr><td class="c-das">das</td><td>Mädchen, Fräulein — <i>-chen wins over the person</i></td></tr>
+      <tr><td class="c-die">die</td><td>Butter, Milch, Zeit, Arbeit, Antwort, Nacht, Hand</td></tr>
+      <tr><td class="c-der">der</td><td>Name, Käse, Junge, Gedanke, See (<i>lake</i>), Moment</td></tr>
+      <tr><td class="c-das">das</td><td>Auge, Ende, Herz, Wasser, Jahr, Buch, Kind</td></tr>
+    </table>
+  </div>
+
+  <a class="back" href="../../../">← All resources</a>
+  <footer id="foot"></footer>
+</div>
+
+<script>
+let NOUNS = [];   // loaded from nouns.json — see boot() at the bottom
+let CATS  = {};   // id -> display name
+
+const GENDERS = ["der","die","das"];
+const KEY = "de-genders-v1";
+let save = {missed:{}, seen:{}, mode:"hint"};
+try{const r=localStorage.getItem(KEY); if(r) save=Object.assign(save,JSON.parse(r));}catch(e){}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(save));}catch(e){}}
+
+let deck="all", queue=[], cur=null, phase="ask", right=0, done=0, streak=0, best=0;
+const $=id=>document.getElementById(id);
+
+const pool=()=> deck==="missed" ? NOUNS.filter(n=>save.missed[n.id])
+              : deck==="all"    ? NOUNS.slice()
+              : NOUNS.filter(n=>n.c==+deck);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;}
+function refill(){queue=shuffle(pool());}
+
+function buildNav(){
+  const defs=[["all","All "+NOUNS.length]]
+    .concat(Object.keys(CATS).map(k=>[k, CATS[k].split(" ")[0].replace(/,$/,"")]))
+    .concat([["missed","Missed"]]);
+  $("nav").innerHTML="";
+  defs.forEach(([k,label])=>{
+    const b=document.createElement("button");
+    b.className="chip"; b.textContent=label; b.setAttribute("aria-pressed",deck===k);
+    if(k==="missed"){const n=Object.keys(save.missed).length; b.textContent="Missed "+n; b.disabled=n===0;}
+    b.onclick=()=>{deck=k;refill();buildNav();next();};
+    $("nav").appendChild(b);
+  });
+  [...$("mode").children].forEach(b=>b.setAttribute("aria-pressed",save.mode===b.dataset.m));
+}
+
+function next(){
+  if(!queue.length) refill();
+  if(!queue.length){deck="all";refill();buildNav();}
+  cur=queue.shift(); phase="ask";
+  document.documentElement.style.setProperty("--accent","var(--muted)");
+  $("tag").textContent = save.missed[cur.id] ? "FLAGGED" : "GENUS";
+  $("deck").textContent = CATS[cur.c] || "";
+  const art=$("art"); art.className="art blank"; art.textContent="das";   // widest article, holds the slot open
+  $("noun").textContent=cur.w;
+  $("en").innerHTML = save.mode==="hint" ? "→ <b>"+esc(cur.en)+"</b>" : "";
+  $("plural").textContent="";
+  $("streak").textContent = streak>1 ? streak+" IN A ROW" : "";
+  const c=$("card"); c.classList.remove("enter"); void c.offsetWidth; c.classList.add("enter");
+  renderActions(); renderCounts();
+}
+
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+
+function answer(g){
+  if(phase!=="ask") return;
+  const ok = g===cur.g;
+  phase="done";
+  document.documentElement.style.setProperty("--accent","var(--"+cur.g+")");
+  const art=$("art");
+  if(ok){
+    art.className="art"; art.textContent=cur.g;
+  }else{
+    // the wrong pick is shown struck through first, then corrected in place
+    art.className="art wrong"; art.textContent=g;
+    setTimeout(()=>{art.className="art"; art.textContent=cur.g;},700);
+  }
+  $("en").innerHTML="→ <b>"+esc(cur.en)+"</b>";
+  $("plural").innerHTML = cur.pl==="—"
+    ? "no plural"
+    : "plural: <b>die "+esc(cur.pl)+"</b>";
+  grade(ok);
+  renderActions(g, ok);
+}
+
+function grade(ok){
+  done++;
+  save.seen[cur.id]=(save.seen[cur.id]||0)+1;
+  if(ok){
+    right++; streak++; best=Math.max(best,streak);
+    if(save.missed[cur.id]){save.missed[cur.id]--; if(save.missed[cur.id]<=0) delete save.missed[cur.id];}
+  }else{
+    streak=0;
+    save.missed[cur.id]=Math.min((save.missed[cur.id]||0)+1,3);
+    queue.splice(Math.min(6,queue.length),0,cur);   // it comes back soon
+  }
+  $("streak").textContent = ok && streak>1 ? streak+" IN A ROW" : "";
+  persist(); buildNav(); renderCounts();
+}
+
+function renderActions(picked, ok){
+  const a=$("actions"); a.innerHTML="";
+  if(phase==="ask"){
+    GENDERS.forEach(g=>{
+      const b=document.createElement("button");
+      b.className="act g-"+g; b.textContent=g;
+      b.onclick=()=>answer(g);
+      a.appendChild(b);
+    });
+  }else{
+    GENDERS.forEach(g=>{
+      const b=document.createElement("button");
+      b.className="act g-"+g+(g===cur.g?" hit":(g===picked?" miss":""));
+      b.textContent=g; b.disabled=true;
+      a.appendChild(b);
+    });
+    const n=document.createElement("button");
+    n.className="act next"; n.textContent="Next"; n.onclick=next;
+    a.appendChild(n);
+    n.focus({preventScroll:true});
+  }
+}
+
+function renderCounts(){
+  const acc=done?Math.round(right/done*100):0;
+  $("counts").innerHTML="<b>"+done+"</b> done · <b>"+acc+"%</b>";
+  $("foot").textContent=queue.length+" left in this shuffle · "+Object.keys(save.missed).length+" flagged · best streak "+best;
+}
+
+$("mode").onclick=e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  save.mode=b.dataset.m; persist(); buildNav();
+  if(phase==="ask") $("en").innerHTML = save.mode==="hint" ? "→ <b>"+esc(cur.en)+"</b>" : "";
+};
+document.addEventListener("keydown",e=>{
+  if(phase==="ask"){
+    const i="123".indexOf(e.key);
+    if(i>=0){e.preventDefault(); answer(GENDERS[i]);}
+    if(e.key==="ArrowLeft"){e.preventDefault(); answer("der");}
+    if(e.key==="ArrowDown"){e.preventDefault(); answer("die");}
+    if(e.key==="ArrowRight"){e.preventDefault(); answer("das");}
+  }else if(e.key==="Enter"||e.key===" "){e.preventDefault(); next();}
+});
+$("reftoggle").onclick=()=>{
+  const o=$("ref").classList.toggle("open");
+  $("reftoggle").textContent=(o?"−":"＋")+" Gender rules";
+  $("reftoggle").setAttribute("aria-expanded",o);
+};
+
+/* Words live in nouns.json so the list can be edited without touching this file.
+   fetch() needs http(s): on GitHub Pages that is a given; opening index.html straight
+   off the disk (file://) is blocked by the browser, hence the note in the fallback. */
+async function boot(){
+  try{
+    const res = await fetch("nouns.json", {cache:"no-cache"});
+    if(!res.ok) throw new Error(res.status+" "+res.statusText);
+    const data = await res.json();
+    NOUNS = data.nouns || [];
+    (data.categories||[]).forEach(c=>{CATS[c.id]=c.name;});
+    if(!NOUNS.length) throw new Error("nouns.json is empty");
+  }catch(err){
+    $("tag").textContent="ERROR";
+    $("noun").textContent="Could not load nouns.json.";
+    $("en").textContent = location.protocol==="file:"
+      ? "Opened from the file system. Serve the folder instead — e.g. python3 -m http.server — or use the published page."
+      : String(err.message||err);
+    return;
+  }
+  buildNav(); refill(); next();
+}
+boot();
+</script>
+</body>
+</html>
